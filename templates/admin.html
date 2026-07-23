@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Управление каталогом — SweetArt</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="/static/css/style.css" />
+  </head>
+  <body
+    class="bg-gray-100 text-gray-900 antialiased min-h-screen flex flex-col"
+  >
+    <!-- Header -->
+    <header
+      class="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-40"
+    >
+      <div
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between"
+      >
+        <a
+          href="/"
+          class="flex items-center space-x-2 text-xl font-serif font-bold text-amber-900"
+        >
+          <i class="fa-solid fa-cake-candles text-amber-600"></i>
+          <span
+            >SweetArt
+            <span
+              class="text-xs uppercase bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full ml-1 font-sans"
+              >Admin</span
+            ></span
+          >
+        </a>
+        <nav class="flex items-center space-x-6 text-sm font-medium">
+          <a href="/" class="text-gray-600 hover:text-amber-700 transition"
+            >На сайт</a
+          >
+          <a
+            href="/catalog"
+            class="text-gray-600 hover:text-amber-700 transition"
+            >Каталог</a
+          >
+          <button
+            id="logoutBtn"
+            class="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 rounded-md transition font-medium text-xs flex items-center space-x-1"
+          >
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Выйти</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main
+      class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full grid grid-cols-1 lg:grid-cols-3 gap-8"
+    >
+      <!-- Left Column: Add Product Form -->
+      <div
+        class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 h-fit"
+      >
+        <h2
+          class="text-xl font-bold font-serif mb-4 flex items-center space-x-2 text-gray-800"
+        >
+          <i class="fa-solid fa-square-plus text-amber-600"></i>
+          <span>Новый десерт</span>
+        </h2>
+
+        <form id="addForm" enctype="multipart/form-data" class="space-y-4">
+          <div>
+            <label
+              class="block text-xs font-semibold text-gray-600 uppercase mb-1"
+              >Название товара</label
+            >
+            <input
+              type="text"
+              name="title"
+              required
+              placeholder="Например: Торт Наполеон"
+              class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-1 focus:ring-amber-500 focus:outline-none"
+            />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label
+                class="block text-xs font-semibold text-gray-600 uppercase mb-1"
+                >Категория</label
+              >
+              <select
+                name="category"
+                required
+                class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-1 focus:ring-amber-500 focus:outline-none bg-white"
+              >
+                <option value="Торты">Торты</option>
+                <option value="Бенто">Бенто</option>
+                <option value="Капкейки">Капкейки</option>
+              </select>
+            </div>
+            <div>
+              <label
+                class="block text-xs font-semibold text-gray-600 uppercase mb-1"
+                >Цена (₽)</label
+              >
+              <input
+                type="number"
+                step="0.01"
+                name="price"
+                required
+                placeholder="2500"
+                class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-1 focus:ring-amber-500 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label
+                class="block text-xs font-semibold text-gray-600 uppercase mb-1"
+                >Вес (г)</label
+              >
+              <input
+                type="number"
+                name="weight_g"
+                required
+                placeholder="1200"
+                class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-1 focus:ring-amber-500 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label
+                class="block text-xs font-semibold text-gray-600 uppercase mb-1"
+                >Статус</label
+              >
+              <div class="flex items-center h-10">
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    name="is_available"
+                    value="true"
+                    checked
+                    class="sr-only peer"
+                  />
+                  <div
+                    class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-600"
+                  ></div>
+                  <span class="ml-3 text-sm font-medium text-gray-700"
+                    >В наличии</span
+                  >
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label
+              class="block text-xs font-semibold text-gray-600 uppercase mb-1"
+              >Начинка / Состав</label
+            >
+            <input
+              type="text"
+              name="filling"
+              required
+              placeholder="Шоколадный бисквит, вишня..."
+              class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-1 focus:ring-amber-500 focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label
+              class="block text-xs font-semibold text-gray-600 uppercase mb-1"
+              >Описание</label
+            >
+            <textarea
+              name="description"
+              rows="2"
+              placeholder="Детальное описание..."
+              class="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-1 focus:ring-amber-500 focus:outline-none"
+            ></textarea>
+          </div>
+
+          <div>
+            <label
+              class="block text-xs font-semibold text-gray-600 uppercase mb-1"
+              >Фотография</label
+            >
+            <input
+              type="file"
+              name="image"
+              accept="image/*"
+              class="w-full text-xs text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-amber-50 file:text-amber-700 hover:file:bg-amber-100 cursor-pointer"
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-2.5 px-4 bg-amber-600 hover:bg-amber-700 text-white font-semibold text-sm rounded-md shadow transition"
+          >
+            Опубликовать в каталог
+          </button>
+        </form>
+      </div>
+
+      <!-- Right Column: Products Table -->
+      <div
+        class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex flex-col"
+      >
+        <div class="px-6 py-4 border-b border-gray-200 bg-gray-50">
+          <h2 class="text-xl font-bold font-serif text-gray-800">
+            Товары в базе
+          </h2>
+        </div>
+
+        <div class="overflow-x-auto flex-grow">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr
+                class="bg-gray-50 text-gray-500 border-b border-gray-200 text-xs uppercase tracking-wider"
+              >
+                <th class="py-3 px-4 w-28">Фото</th>
+                <th class="py-3 px-4">Название</th>
+                <th class="py-3 px-4">Категория</th>
+                <th class="py-3 px-4">Вес</th>
+                <th class="py-3 px-4">Цена</th>
+                <th class="py-3 px-4">Действия</th>
+              </tr>
+            </thead>
+            <tbody
+              id="adminTable"
+              class="divide-y divide-gray-200 text-gray-700"
+            >
+              <tr>
+                <td colspan="6" class="text-center py-12 text-gray-400">
+                  Загрузка каталога...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <!-- Принудительный инлайн-фикс размеров картинок в админ-таблице -->
+    <!-- Исправленный фикс для адаптива таблицы и кнопки удаления -->
+    <style>
+      .overflow-x-auto {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      #adminTable img {
+        width: 80px !important;
+        height: 60px !important;
+        object-fit: cover !important;
+        border-radius: 6px !important;
+        display: block !important;
+        min-width: 80px;
+      }
+      #adminTable td,
+      th {
+        vertical-align: middle !important;
+        white-space: nowrap !important;
+      }
+    </style>
+
+    <script src="/static/js/admin.js"></script>
+    <script>
+      document
+        .getElementById("logoutBtn")
+        .addEventListener("click", async () => {
+          await fetch("/api/auth/logout", { method: "POST" });
+          window.location.href = "/login";
+        });
+    </script>
+  </body>
+</html>

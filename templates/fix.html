@@ -1,0 +1,127 @@
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Исправление падения Uvicorn (ModuleNotFoundError)</title>
+    <style>
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+          Arial, sans-serif;
+        background: #121214;
+        color: #e1e1e6;
+        margin: 0;
+        padding: 24px;
+        line-height: 1.6;
+      }
+      .container {
+        max-width: 1100px;
+        margin: 0 auto;
+      }
+      h1 {
+        color: #ff5555;
+        font-size: 28px;
+        border-bottom: 2px solid #282a36;
+        padding-bottom: 12px;
+        margin-top: 0;
+      }
+      h2 {
+        color: #8be9fd;
+        font-size: 20px;
+        margin-top: 28px;
+        border-left: 4px solid #8be9fd;
+        padding-left: 10px;
+      }
+      .card {
+        background: #191622;
+        border: 1px solid #282a36;
+        border-radius: 8px;
+        padding: 18px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      }
+      pre {
+        background: #282a36;
+        color: #f8f8f2;
+        padding: 14px;
+        border-radius: 6px;
+        overflow-x: auto;
+        font-family: "Fira Code", Monaco, Consolas, monospace;
+        font-size: 13px;
+        border: 1px solid #44475a;
+      }
+      code {
+        font-family: "Fira Code", Monaco, Consolas, monospace;
+        background: #282a36;
+        color: #ff79c6;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 0.9em;
+      }
+      .prompt-box {
+        background: #21222c;
+        border: 1px solid #6272a4;
+        border-radius: 6px;
+        padding: 12px;
+        position: relative;
+        margin-top: 10px;
+      }
+      .prompt-header {
+        font-size: 12px;
+        color: #6272a4;
+        text-transform: uppercase;
+        font-weight: bold;
+        margin-bottom: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>
+        🚨 Фикс падения Uvicorn (ModuleNotFoundError: No module named 'jose')
+      </h1>
+
+      <div class="card">
+        <p>
+          Сервер падаёт на этапе импорта модулей в <code>app/auth.py</code>.
+          Требуется актуализировать библиотеки и привести работу с JWT к единому
+          стандарту.
+        </p>
+      </div>
+
+      <h2>🤖 Промпт для ИИ-разработчика</h2>
+
+      <div class="card">
+        <div class="prompt-box">
+          <div class="prompt-header">
+            Target: app/auth.py & requirements.txt
+          </div>
+          <pre>
+Fix the runtime crash caused by `ModuleNotFoundError: No module named 'jose'`:
+
+1. Update `requirements.txt`:
+   - Add `python-jose[cryptography]` to `requirements.txt`.
+   - Ensure `passlib[bcrypt]` and `bcrypt` are explicitly listed in `requirements.txt`.
+
+2. Refactor `app/auth.py`:
+   - Safely import JWT handling utilities. If using `PyJWT` instead of `python-jose`, update import statements and code accordingly to use `import jwt` without breaking `create_access_token` and `get_current_admin_user` signatures.
+   - If keeping `python-jose`, retain `from jose import JWTError, jwt` and ensure exception handling explicitly catches `JWTError`.
+
+3. Ensure no unhandled import exceptions occur in `app/routers/admin.py` or `app/main.py` when starting Uvicorn.</pre
+          >
+        </div>
+      </div>
+
+      <h2>⌨️ Быстрое решение вручную в консоли</h2>
+
+      <div class="card">
+        <p>
+          Чтобы поднять сайт прямо сейчас без изменения кода, активируй свой
+          <code>venv</code> и выполни команду установки недостающих библиотек:
+        </p>
+        <pre>
+pip install "python-jose[cryptography]" "passlib[bcrypt]" bcrypt</pre
+        >
+      </div>
+    </div>
+  </body>
+</html>

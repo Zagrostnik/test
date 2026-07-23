@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Каталог товаров — SweetArt</title>
+    <link rel="stylesheet" href="/static/css/style.css" />
+  </head>
+  <body>
+    <header>
+      <a href="/" class="logo">Sweet<span>Art</span></a>
+      <nav>
+        <a href="/">Обо мне</a>
+        <a href="/catalog" class="active">Каталог</a>
+        <a href="/admin">Админка</a>
+      </nav>
+    </header>
+
+    <main>
+      <div class="catalog-head">
+        <h1>Каталог десертов</h1>
+        <p style="color: var(--muted)">
+          Выберите готовый вариант или напишите для индивидуального декора
+        </p>
+      </div>
+
+      <div class="filters-bar">
+        <select id="catFilter">
+          <option value="Все">Все категории</option>
+          <option value="Торты">Торты</option>
+          <option value="Бенто">Бенто</option>
+          <option value="Капкейки">Капкейки</option>
+        </select>
+        <input type="number" id="priceFilter" placeholder="Макс. цена (₽)" />
+        <input type="number" id="weightFilter" placeholder="Макс. вес (г)" />
+        <button class="btn" id="filterBtn">Применить</button>
+      </div>
+
+      <div class="cards-grid" id="catalogGrid"></div>
+    </main>
+
+    <script src="/static/js/utils.js"></script>
+    <script src="/static/js/main.js"></script>
+  </body>
+</html>

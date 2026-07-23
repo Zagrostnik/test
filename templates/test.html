@@ -1,0 +1,297 @@
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Аудит проекта Pastry Shop</title>
+    <style>
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+          Arial, sans-serif;
+        background: #121214;
+        color: #e1e1e6;
+        margin: 0;
+        padding: 24px;
+        line-height: 1.6;
+      }
+      .container {
+        max-width: 1100px;
+        margin: 0 auto;
+      }
+      h1 {
+        color: #50fa7b;
+        font-size: 28px;
+        border-bottom: 2px solid #282a36;
+        padding-bottom: 12px;
+        margin-top: 0;
+      }
+      h2 {
+        color: #8be9fd;
+        font-size: 20px;
+        margin-top: 28px;
+        border-left: 4px solid #8be9fd;
+        padding-left: 10px;
+      }
+      h3 {
+        color: #ff79c6;
+        font-size: 16px;
+        margin-top: 18px;
+      }
+      .card {
+        background: #191622;
+        border: 1px solid #282a36;
+        border-radius: 8px;
+        padding: 18px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      }
+      .badge {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 4px;
+        font-size: 11px;
+        font-weight: bold;
+        text-transform: uppercase;
+        margin-right: 6px;
+      }
+      .badge-blocker {
+        background: #ff5555;
+        color: #fff;
+      }
+      .badge-security {
+        background: #ffb86c;
+        color: #121214;
+      }
+      .badge-bug {
+        background: #f1fa8c;
+        color: #121214;
+      }
+      .badge-refactor {
+        background: #bd93f9;
+        color: #121214;
+      }
+      pre {
+        background: #282a36;
+        color: #f8f8f2;
+        padding: 14px;
+        border-radius: 6px;
+        overflow-x: auto;
+        font-family: "Fira Code", Monaco, Consolas, monospace;
+        font-size: 13px;
+        border: 1px solid #44475a;
+      }
+      code {
+        font-family: "Fira Code", Monaco, Consolas, monospace;
+        background: #282a36;
+        color: #ff79c6;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 0.9em;
+      }
+      ul {
+        margin: 8px 0;
+        padding-left: 20px;
+      }
+      li {
+        margin-bottom: 6px;
+      }
+      .prompt-box {
+        background: #21222c;
+        border: 1px solid #6272a4;
+        border-radius: 6px;
+        padding: 12px;
+        position: relative;
+        margin-top: 10px;
+      }
+      .prompt-header {
+        font-size: 12px;
+        color: #6272a4;
+        text-transform: uppercase;
+        font-weight: bold;
+        margin-bottom: 6px;
+        display: flex;
+        justify-content: space-between;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>🔍 Технический аудит проекта: Pastry Shop (FastAPI + JS)</h1>
+
+      <div class="card">
+        <p>
+          Проведен анализ исходного кода приложения. Проект содержит ряд
+          <strong>критических уязвимостей безопасности</strong>, ошибок
+          архитектуры и багов во фронтенде, которые делают его неработоспособным
+          в рабочей среде и создают угрозу утечки данных.
+        </p>
+      </div>
+
+      <h2>🛠️ ЭТАП 1: Разбор для разработчика (Простыми словами)</h2>
+
+      <div class="card">
+        <h3>
+          <span class="badge badge-blocker">Blocker</span> 1. Утечка сессионных
+          секретов и мусор в репозитории
+        </h3>
+        <ul>
+          <li>
+            Файл <code>.env</code> закоммичен прямо в архив/репозиторий и
+            содержит боевой секрет:
+            <code>SECRET_KEY=dev-secret-key-change-in-production</code>.
+          </li>
+          <li>
+            Артефакты Python (<code>__pycache__</code>, файлы <code>.pyc</code>)
+            попали в архив. Их необходимо внести в <code>.gitignore</code> и
+            удалить из дерева проекта.
+          </li>
+        </ul>
+
+        <h3>
+          <span class="badge badge-security">Security</span> 2. Критические
+          уязвимости аутентификации и загрузки файлов
+        </h3>
+        <ul>
+          <li>
+            <strong>Снятие защиты маршрутов админки:</strong> В
+            <code>app/routers/admin.py</code> проверка прав закомментирована:
+            <br /><code
+              ># current_user: User = Depends(get_current_admin_user)</code
+            >. Любой неавторизованный пользователь может вызывать эндпоинты
+            создания, редактирования и удаления товаров.
+          </li>
+          <li>
+            <strong
+              >Опасная загрузка файлов (Arbitrary File Upload / RCE):</strong
+            >
+            В <code>app/routers/admin.py</code> при сохранении загруженного
+            изображения расширение взято из исходного имени файла через
+            <code>file.filename.split(".")[-1]</code> без валидации MIME-типа и
+            разрешенных расширений. Это позволяет загружать исполняемые файлы.
+          </li>
+          <li>
+            <strong>Слабое хеширование паролей:</strong> В
+            <code>app/auth.py</code> используется алгоритм
+            <code>SHA256</code> (через
+            <code>passlib.context.CryptContext(schemes=["sha256_crypt"])</code
+            >). Это критически устаревший метод, устойчивый к быструм перебору.
+            Необходимо использовать <code>bcrypt</code> или <code>argon2</code>.
+          </li>
+          <li>
+            <strong>Секретный ключ по умолчанию:</strong> Если
+            <code>.env</code> не задан, <code>app/auth.py</code> откатывается на
+            хардкод <code>"dev-secret-key-change-in-production"</code>.
+          </li>
+        </ul>
+
+        <h3>
+          <span class="badge badge-bug">Backend</span> 3. Необработанные ошибки
+          и уязвимости в бэкенде
+        </h3>
+        <ul>
+          <li>
+            <strong>SQLAlchemy 2.0 Warning & Ошибка выполнения:</strong> В
+            <code>app/seed.py</code> используется устаревший синтаксис
+            <code>db.query(Product).count()</code> и
+            <code>db.add_all(...)</code> без последующего
+            <code>db.commit()</code> в блоке проверки, что приведет к ошибкам
+            при сидировании в новых версиях SQLAlchemy или отсутствию фиксации
+            транзакции.
+          </li>
+          <li>
+            <strong>Утечка данных через исключения:</strong> Отсутствует
+            глобальный обработчик <code>HTTPException</code> и
+            <code>RequestValidationError</code> в <code>app/main.py</code>,
+            из-за чего клиенту могут возвращаться сырые стектрейсы Python.
+          </li>
+        </ul>
+
+        <h3>
+          <span class="badge badge-bug">Frontend</span> 4. Ошибки взаимодействия
+          и логики UI
+        </h3>
+        <ul>
+          <li>
+            <strong>Отсутствие обработки сетевых ошибок (JS):</strong> В
+            <code>static/js/main.js</code> и
+            <code>static/js/admin.js</code> вызовы <code>fetch()</code> не
+            проверяют <code>response.ok</code>. Если сервер возвращает
+            <code>401</code>, <code>403</code> или <code>500</code>, скрипт
+            попытается выполнить <code>response.json()</code> и тихо упадет с
+            ошибкой в консоли без уведомления пользователя.
+          </li>
+          <li>
+            <strong>Отсутствие защиты от XSS на фронтенде:</strong> В
+            <code>static/js/main.js</code> данные товаров вставляются в DOM
+            через <code>innerHTML</code> без экранирования текстовых полей
+            (название, описание). Это дает возможность провести Stored XSS
+            атакую через редактирование товара.
+          </li>
+        </ul>
+      </div>
+
+      <h2>🤖 ЭТАП 2: Промпты для ИИ-разработчика (Prompt-Fixes)</h2>
+      <p>
+        Скопируйте промпты ниже и отправьте их в чат авто-разработчика для
+        применения исправлений.
+      </p>
+
+      <div class="card">
+        <h3>Fix 1: Повышение безопасности аутентификации и конфигурации</h3>
+        <div class="prompt-box">
+          <div class="prompt-header">Target: app/auth.py & .env.example</div>
+          <pre>
+Refactor `app/auth.py` and environment configuration to meet strict security standards:
+
+1. Update password hashing in `app/auth.py` to use `bcrypt` instead of `sha256_crypt`:
+   - Change CryptContext configuration to `schemes=["bcrypt"]`.
+2. Ensure `SECRET_KEY` is strictly required from environment variables:
+   - Raise a `ValueError("SECRET_KEY environment variable is not set")` if `SECRET_KEY` is missing or set to the insecure fallback `"dev-secret-key-change-in-production"`.
+3. Create a `.env.example` file containing placeholders for all necessary environment variables (`SECRET_KEY`, `DATABASE_URL`).
+4. Ensure backward compatibility with existing token generation signatures (`create_access_token`, `verify_password`, `get_password_hash`).</pre
+          >
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>
+          Fix 2: Закрытие авторизации и безопасная загрузка файлов в админке
+        </h3>
+        <div class="prompt-box">
+          <div class="prompt-header">Target: app/routers/admin.py</div>
+          <pre>
+Fix security flaws in `app/routers/admin.py`:
+
+1. Re-enable route protection:
+   - Ensure all administrative endpoints (`/api/admin/*`) strictly require `current_user: User = Depends(get_current_admin_user)`.
+2. Secure file uploads in the product creation/update handlers:
+   - Validate uploaded file extensions against a strict whitelist: `{"png", "jpg", "jpeg", "webp"}`.
+   - Verify file MIME type using header inspection (`file.content_type` must start with `image/`).
+   - Generate secure random filenames using `uuid.uuid4()` while explicitly sanitizing the extension.
+   - Limit maximum file payload size to 5MB.
+3. Preserve all existing response schemas and Pydantic models.</pre
+          >
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Fix 3: Изоляция XSS и улучшение обработки ошибок в JS</h3>
+        <div class="prompt-box">
+          <div class="prompt-header">
+            Target: static/js/main.js & static/js/admin.js
+          </div>
+          <pre>
+Refactor frontend API fetching logic in `static/js/main.js` and `static/js/admin.js`:
+
+1. Prevent XSS:
+   - Create a helper function `escapeHTML(str)` to sanitize strings before rendering product titles and descriptions into `innerHTML`.
+2. Robust HTTP Error Handling:
+   - Wrap every `fetch()` request in a helper that checks `response.ok`.
+   - If `response.ok` is false, extract the error message from the JSON payload or fallback to standard HTTP status text, and display a user-friendly UI alert/toast.
+   - Catch network errors and prevent unhandled promise rejections.
+3. Keep current DOM element IDs and event listener bindings fully intact.</pre
+          >
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

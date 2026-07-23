@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Авторская Кондитерская</title>
+    <link rel="stylesheet" href="/static/css/style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>SweetArt</h1>
+      <a href="/admin" class="btn" style="background: #8c827a">Админка</a>
+    </header>
+
+    <section class="hero">
+      <img
+        src="https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=400"
+        alt="Кондитер"
+        class="hero-img"
+      />
+      <div>
+        <h2>Обо мне</h2>
+        <p>
+          Привет! Я Анна — шеф-кондитер. Создаю эстетичные торты и десерты из
+          натуральных ингредиентов. Каждое изделие — это уникальный вкус и
+          ручная работа.
+        </p>
+      </div>
+    </section>
+
+    <div class="filters">
+      <select id="catFilter">
+        <option value="Все">Все категории</option>
+        <option value="Торты">Торты</option>
+        <option value="Капкейки">Капкейки</option>
+        <option value="Бенто">Бенто</option>
+      </select>
+      <input type="number" id="priceFilter" placeholder="Макс. цена (₽)" />
+      <input type="number" id="weightFilter" placeholder="Макс. вес (г)" />
+      <button class="btn" id="filterBtn">Найти</button>
+    </div>
+
+    <main class="grid" id="catalog"></main>
+
+    <script src="/static/js/main.js"></script>
+  </body>
+</html>
